@@ -1,0 +1,10 @@
+numpy
+scipy
+torch
+tifffile
+numcodecs
+# evaluation and figures
+opencv-python-headless
+matplotlib
+pyarrow
+zarr<3
