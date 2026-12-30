@@ -15,7 +15,7 @@ Output, per input patch <name>:
     <out>/<name>/<name>_w+0_0/          tifxyz piece on the starting sheet, same grid as the input
     <out>/<name>/<name>_w-1_0/ ...      pieces on neighbouring sheets
     <out>/pieces.json                   winding offset, area and vertex count of every piece
-Offset 0 is the sheet of the seed stored in meta.json, otherwise the sheet with the largest area.
+Offset 0 is the sheet of the seed stored in meta.json when that seed is within two grid steps of the patch, otherwise the most common winding offset.
 The sign follows the patch normal (cross product of the grid's column and row directions).
 """
 import argparse, json, os, queue, shutil, threading, time, urllib.error, urllib.request, uuid
@@ -326,7 +326,12 @@ def main():
             print(f"{p['path'].name}: no CT under the patch, skipped", flush=True)
             continue
         if p["seed"] is not None:
-            root = np.unravel_index(np.argmin(np.where(p["v"], np.linalg.norm(p["g"] - p["seed"], axis=-1), np.inf)), p["v"].shape)
+            dist = np.where(p["v"], np.linalg.norm(p["g"] - p["seed"], axis=-1), np.inf)
+            root = np.unravel_index(np.argmin(dist), p["v"].shape)
+            if dist[root] > 2 * p["step"]:       # a cropped or cleaned patch can keep the seed of the original trace
+                print(f"{p['path'].name}: the seed is {dist[root]:.0f} voxels away from the patch, ignored", flush=True)
+                p["seed"] = None
+        if p["seed"] is not None:
             off = integrate(p, int(np.ravel_multi_index(root, p["v"].shape))) + seed_offset(p, root, ct, model)
         else:                                # no seed: offset 0 is the most common phase
             off = integrate(p, int(np.flatnonzero(p["v"])[p["v"].sum() // 2]))

@@ -84,6 +84,7 @@ Needs about 6 GB of GPU memory; 64 patches took 7 to 12 minutes on an RTX 5080 w
 1. v3 runs on the 192³ cubes along the patch. Its phase rises by one per winding and is an integer on every recto.
 2. Phase differences between grid neighbours are averaged over the cubes and integrated over the grid (iteratively reweighted least squares). The result is the winding offset of each vertex from the seed.
 3. The seed sets offset 0, not the nearest vertex: up to 14 of 64 patches already start on another sheet.
+   A seed more than two grid steps away from the patch, as in a patch cropped out of a longer trace, is ignored; the most common phase becomes offset 0.
 4. In every cube the seed's sheet is the integer closest to *phase - offset*. Each vertex moves along the smoothed normal to that level, at most 40 voxels. Vertices that disagree with their surroundings or still sit on a step are dropped.
 
 ## Limits
